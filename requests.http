@@ -1,0 +1,87 @@
+@host = http://localhost:5266/api/v1/shipments
+# Paste the id returned by the first request here.
+@id = 00000000-0000-0000-0000-000000000000
+
+### Create (shipment number is generated)
+POST {{host}}
+Content-Type: application/json
+
+{
+  "customerName": "Acme Traders",
+  "origin": "Mumbai",
+  "destination": "Rotterdam",
+  "mode": "Sea",
+  "estimatedRevenue": 1500.50,
+  "estimatedCost": 1000.25,
+  "branchId": 1,
+  "assignedEmployeeId": 7,
+  "expectedDepartureDate": "2027-02-01T08:00:00Z",
+  "expectedArrivalDate": "2027-02-25T18:00:00Z"
+}
+
+### Create with an explicit number (send twice to see 409 duplicate_shipment_number)
+POST {{host}}
+Content-Type: application/json
+
+{
+  "shipmentNumber": "ACME-001",
+  "customerName": "Acme Traders",
+  "origin": "Pune",
+  "destination": "Dubai",
+  "mode": "Air",
+  "estimatedRevenue": 900,
+  "estimatedCost": 950,
+  "branchId": 2,
+  "assignedEmployeeId": 9,
+  "expectedDepartureDate": "2026-01-05T08:00:00Z",
+  "expectedArrivalDate": "2026-01-06T08:00:00Z"
+}
+
+### Create with several problems (400 validation_failed)
+POST {{host}}
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "origin": "Mumbai",
+  "destination": "Rotterdam",
+  "mode": "Sea",
+  "estimatedRevenue": -1,
+  "estimatedCost": 0,
+  "branchId": 1,
+  "assignedEmployeeId": 7,
+  "expectedDepartureDate": "2027-02-25",
+  "expectedArrivalDate": "2027-02-01"
+}
+
+### Get one
+GET {{host}}/{{id}}
+
+### Search
+GET {{host}}?customer=acme&mode=Sea&branchId=1&sortBy=expectedArrivalDate&sortDirection=asc&page=1&pageSize=10
+
+### Change status (expectedVersion is optional)
+PATCH {{host}}/{{id}}/status
+Content-Type: application/json
+
+{
+  "status": "Booked",
+  "changedBy": "ops.user",
+  "remarks": "Space confirmed with carrier",
+  "expectedVersion": 1
+}
+
+### Invalid transition (409 invalid_status_transition)
+PATCH {{host}}/{{id}}/status
+Content-Type: application/json
+
+{
+  "status": "Closed",
+  "changedBy": "ops.user"
+}
+
+### Status history
+GET {{host}}/{{id}}/status-history
+
+### Management summary
+GET {{host}}/summary

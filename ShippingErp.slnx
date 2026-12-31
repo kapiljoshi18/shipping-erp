@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShippingErp.Api/ShippingErp.Api.csproj" />
+    <Project Path="src/ShippingErp.Shipments/ShippingErp.Shipments.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShippingErp.Tests/ShippingErp.Tests.csproj" />
+  </Folder>
+</Solution>
